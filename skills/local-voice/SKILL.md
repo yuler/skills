@@ -27,7 +27,7 @@ Unless the user clearly asks for something else (random voice, a different `--re
 
    ```bash
    mkdir -p ./dist
-   ./omni-voice-cli.sh --text '…' --output './dist/output.wav' --ref-audio "<PATH_TO_REFERENCE_AUDIO>"
+   ./omni-voice-cli.sh --text "…" --output "./dist/output.wav" --ref-audio "<PATH_TO_REFERENCE_AUDIO>"
    ```
 
 3. **Ensure the output directory exists** when it is not `./dist` or when skipping `mkdir` in a one-off command.
