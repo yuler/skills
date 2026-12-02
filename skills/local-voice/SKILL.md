@@ -52,7 +52,7 @@ Unless the user clearly asks for something else (random voice, a different `--re
 - **age**: `child`, `teenager`, `young adult`, `middle-aged`, `elderly`
 - **pitch**: `very low pitch`, `low pitch`, `moderate pitch`, `high pitch`, `very high pitch`
 - **style**: `whisper`
-- **English accent** (when synthesized text is English): `american`, `british`, `australian`, `canadian`, `indian`, `chinese`, `korean`, `japanese`, `portuguese`, `russian accent`
+- **English accent** (when synthesized text is English): `american`, `british`, `australian`, `canadian`, `indian`, `chinese`, `korean`, `japanese`, `portuguese`, `russian`
 - **Chinese dialect** (when synthesized text is Chinese): `河南话`, `陕西话`, `四川话`, `贵州话`, `云南话`, `桂林话`, `济南话`, `石家庄话`, `甘肃话`, `宁夏话`, `青岛话`, `东北话`
 
 Combine flags as needed: cloning uses `--ref-audio` (and optionally `--ref-text`); voice design uses `--instruct` and `--language` together. `--speed` is optional for any run when the user wants tempo control.
