@@ -1,0 +1,19 @@
+/* This project's prototype styles: replace everything below. board.css defines the colour variables. */
+.frame {
+  width: 880px;
+  height: 560px;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: 0 0 0 0.5px var(--line-strong), 0 22px 56px var(--shadow);
+}
+
+.slot {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  color: var(--dim);
+  background: var(--fill);
+}

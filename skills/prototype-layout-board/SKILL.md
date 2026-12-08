@@ -1,0 +1,64 @@
+---
+name: prototype-layout-board
+description: >-
+  Build a throwaway UI prototype as a layout board: every screen × every variant,
+  device, or platform laid out side by side on one pannable, zoomable HTML canvas.
+  Use when the user wants a canvas / layout-board prototype, wants to compare
+  several screens across variants, devices, or platforms at once, or asks for
+  prototypes for each client before building them. To flip between variants of a
+  single existing page, use `prototype` instead.
+---
+
+# Prototype layout board
+
+A **layout board** is one static HTML page: a grid on an infinite canvas where each **row** is a screen and each **column** is a variant, device, or platform. The user reads the whole product at a glance, says what to keep, and the board is redrawn round by round until each client can be built from it.
+
+The **form** is fixed; the **content** is yours. `template/` carries the form: canvas, grid, column heads, row labels, the bottom toolbar, the help panel, light/dark. Everything inside the cells (frames, layouts, placeholders, project colours) is drawn fresh for each project.
+
+## Steps
+
+1. **Inventory the content.** Read the product's code and docs and list every feature and piece of content the screens must show (shortcuts, stats, lists, settings, overlays…). Send the list to the user. Done when the user has seen the inventory; every later round is checked against it so nothing silently drops.
+2. **Pick rows and columns.** Rows come from the inventory, one per screen. Columns default to **3 structurally different** variants (different layout, hierarchy, primary entry point), at most 5. Colour or copy changes alone are one variant, not two. Columns can also be devices (phone / tablet) or platforms (macOS / Linux / Windows). State the plan in one line before drawing.
+3. **Create the board** in the target repo at `prototypes/<name>/`:
+   ```bash
+   scripts/init.sh <repo>/prototypes/<name> "<Title>"
+   ```
+   It copies `template/` and refuses an existing directory. To change an existing board, edit it in place.
+4. **Draw** in `screens.js` and `screens.css` only (see [Drawing](#drawing)). Leave `board.js` and `board.css` as shipped.
+5. **Verify in a browser** (see [Verify](#verify)). Done when every frame has been seen in both modes with nothing clipped or overlapping, and every toolbar control has been clicked.
+6. **Hand over** the `file://` URL and a short summary per column, then ask which columns, or which parts of which columns, to keep. Each later round: redraw, re-check against the inventory, verify again.
+
+The board stays in the repo as the design reference the clients are built from; commit it like any other file.
+
+## The fixed form
+
+`board.js` reads two globals from `screens.js`:
+
+```js
+window.ROWS = [{ id, no, title, notes: [] }]
+window.VARIANTS = [{ name, concept, traits: [], cls, screens: { [row.id]: () => html } }]
+```
+
+- `name`, `concept` (one sentence), `traits` (3–5 bullets) fill the column head; `no`, `title`, `notes` fill the row label.
+- `cls` is optional and is added to the column head and every cell of that column, so `screens.css` can give a whole column its own variables (a platform's greys, fonts, radii).
+
+The toolbar is `[−] zoom [+] | Fit | 100% | light/dark | help`, in English. Controls: drag to pan, Space + drag pans anywhere, wheel scrolls, ⌘/Ctrl + wheel or pinch zooms, `F` fit, `0` 100%, `T` light/dark, `?` help. Light is the default and the mode lives in `?mode=`. Keep this set exactly; the user knows it from every other board.
+
+**Selectable text** is limited to column heads, row labels, and elements with class `code`. Everything else is a picture: dragging on it pans. Put `class="code"` on commands, config snippets, or anything else the reader will want to copy.
+
+## Drawing
+
+- **Placeholders, not mockups.** Blocks name the slot ("Instruction · multiline"), grey bars stand in for body text, and real words appear only where they carry the design (labels, shortcuts, commands). Mark changed words in bars with the accent when a diff matters.
+- **Numbered annotations** (small pills: `1 indicator · next to the selection`) explain decisions inside a frame. Put the reasoning on the board, not only in chat.
+- **Frames are per project.** Draw the device, window, or desktop around each screen in CSS: phone bezels, macOS traffic lights, a Windows taskbar, a tiling-WM workspace. Screens that live on top of other apps (popovers, notifications, palettes) get a desktop with another app behind them.
+- **Platform columns follow the platform.** Use its native structure (menu bar popover, tray flyout, tiled window), its shortcut modifier (⌘ vs Ctrl), and its fonts and greys via the column's `cls`. Keep one product accent unless the user asks otherwise.
+- **Colours:** `board.css` defines neutral greys plus Apple system blue for light and dark (`--bg`, `--fg`, `--dim`, `--line`, `--fill`, `--pri`, `--acc`, …). Build on these variables so both modes work; override them in `screens.css` for a brand palette.
+- **Language:** board content follows the user's language; the toolbar and help panel stay English.
+
+## Verify
+
+Use `agent-browser` when available, otherwise `chromium --headless --screenshot`.
+
+- Screenshot at a viewport large enough to read the frames (e.g. 3800×4300) with `?mode=light` and `?mode=dark`, then crop and look at every frame. Fix clipped text, overlapping annotations, and blocks that run outside their frame.
+- Click `−`, `+`, `Fit`, `100%`, light/dark, and help; press `F`, `0`, `T`, `?`, `Esc`; read `#zoom-label`, `body.className`, and `#help[hidden]` to confirm each one acted.
+- Wait for every file write to finish before the screenshot that checks it.

@@ -22,6 +22,7 @@ npx skills add yuler/skills
 | gh-pr-review-fix               | Address PR review threads (AI or human): implement fixes, reply, resolve conversations on GitHub    |
 | opencode-name-untitled-session | Rename opencode sessions stuck with the default time-format title to content-based titles           |
 | mail-cli                       | Send and read mail with Himalaya; setup fills a Gmail config template from the address              |
+| prototype-layout-board         | Throwaway UI prototype as a pannable canvas: screens × variants / devices / platforms side by side   |
 
 ## Refs
 
