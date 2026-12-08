@@ -41,7 +41,7 @@ Dates are the user's local calendar day in Asia/Shanghai. Default target is toda
 ## Structure
 
 1. **Monthly file (`todos/YYYY-MM.md`)**: Starts with `# YYYY-MM`.
-2. **Root pointer (`TODOS.md`)**: Repo-root symlink to the current month's `todos/YYYY-MM.md`. Opening or editing `TODOS.md` is the same file as that month. Relative target only (`todos/YYYY-MM.md`).
+2. **Root pointer (`TODO.md`)**: Repo-root symlink to the current month's `todos/YYYY-MM.md`. Opening or editing `TODO.md` is the same file as that month. Relative target only (`todos/YYYY-MM.md`).
 3. **`## Active` (top section)**: Holds cross-day, weekly, or future-due tasks that are not tied to finishing on a single day. Separated from the daily sections below by `---`. Omit `## Active` and `---` when there are no active tasks.
 4. **Daily sections (`## YYYY-MM-DD`)**: Ordered **newest date first** (reverse chronological) below `---` (or below `# YYYY-MM` if `## Active` is absent). Past daily sections only retain completed tasks (`- [x]`) and notes; unfinished tasks are moved forward rather than kept as open checkboxes across days.
 5. **Numbering (`NN`)**:
@@ -50,11 +50,15 @@ Dates are the user's local calendar day in Asia/Shanghai. Default target is toda
    - Numbers run `01`–`99` independently within `## Active` and within each `## YYYY-MM-DD` section.
    - Checklist lines and `### Notes` lines share the same `NN`. When lines are removed, reorder `NN` on the remaining checklist items and corresponding notes if needed to eliminate gaps and keep the sequence contiguous (`01`, `02`, `03`...). A new section starts at `01`.
 
+## Session start
+
+Before any assign / record / carry-forward / pointer edit: compute the current month with `TZ=Asia/Shanghai date +%Y-%m`, then ensure repo-root `TODO.md` is a relative symlink to that month's `todos/YYYY-MM.md` (`ln -sfn todos/YYYY-MM.md TODO.md`). If the symlink is missing, points at another month, or the legacy name `TODOS.md` is still present, fix it first (remove `TODOS.md` when replacing).
+
 ## Assign
 
 Each non-empty input line is one task. Commas and `、` stay inside the title. When the input is a single line and the tasks are not already one per line, ask for one task per line and write nothing. Repeated titles in the same input are added once.
 
-Create `todos/` and `todos/YYYY-MM.md` when missing. Point repo-root `TODOS.md` at that monthly file (`ln -sfn todos/YYYY-MM.md TODOS.md`); create the symlink if it is missing.
+Create `todos/` and `todos/YYYY-MM.md` when missing. Point repo-root `TODO.md` at that monthly file (`ln -sfn todos/YYYY-MM.md TODO.md`); create the symlink if it is missing.
 - **Daily task** (default today, tomorrow, or explicit `YYYY-MM-DD`): Find or insert `## YYYY-MM-DD` in reverse chronological position. Append each new task as `- [ ] NN: title` on that day's checklist, above `### Notes` when a notes subsection exists.
 - **Active / long-term task** (when the user assigns a weekly, multi-day, or future-due task): Add to `## Active` at the top of the current month's file.
 
@@ -82,7 +86,7 @@ Because tasks are consolidated in a single monthly file (`todos/YYYY-MM.md`), ca
   - **Tasks WITH notes (有进展 / 有备注但未完结)**: **Do NOT directly delete them** from the source day. Because progress notes, partial work, or reasons for rollover were recorded under `### Notes`, the checklist item must stay on the source day so that notes never become orphaned numbers and the day's attempt record is preserved. The ongoing task is also carried forward to the target day (or `## Active`) for next steps.
   - **Reorder indices when needed (序号整理)**: When tasks without notes are removed from the source day, reorder the remaining checklist items and their matching `### Notes` lines (e.g. `01`, `02`, `03`, `07` → `01`, `02`, `03`, `04`) to eliminate index gaps and keep numbering contiguous. Number the target day's tasks cleanly from `01` as well.
   - **Clean up empty days**: If removing moved tasks leaves the source day with neither checklist items nor notes, delete that day heading entirely.
-- **New month**: When creating a new `todos/YYYY-MM.md`, move any still-open items from the previous month's `## Active` into the new month's `## Active`, and point `TODOS.md` at the new monthly file.
+- **New month**: When creating a new `todos/YYYY-MM.md`, move any still-open items from the previous month's `## Active` into the new month's `## Active` (and remove those moved items from the previous month's `## Active`, including its Active notes when they moved with the items), then point `TODO.md` at the new monthly file.
 
 Done when you have reported how many lines were carried forward, which lines were retained/reordered or removed, and any titles skipped.
 
