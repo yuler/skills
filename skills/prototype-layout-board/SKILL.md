@@ -42,14 +42,14 @@ window.VARIANTS = [{ name, concept, traits: [], cls, screens: { [row.id]: () => 
 - `name`, `concept` (one sentence), `traits` (3–5 bullets) fill the column head; `no`, `title`, `notes` fill the row label.
 - `cls` is optional and is added to the column head and every cell of that column, so `screens.css` can give a whole column its own variables (a platform's greys, fonts, radii).
 
-The toolbar is `[−] zoom [+] | Fit | 100% | light/dark | help`, in English. Controls: drag to pan, Space + drag pans anywhere, wheel scrolls, ⌘/Ctrl + wheel or pinch zooms, `F` fit, `0` 100%, `T` light/dark, `?` help. Light is the default and the mode lives in `?mode=`. Keep this set exactly; the user knows it from every other board.
+The toolbar is `[−] zoom [+] | Fit | 100% | light/dark | help`, in English. Controls: drag to pan, Space + drag pans anywhere, wheel scrolls, ⌘/Ctrl + wheel or pinch zooms, `F` fit, `0` 100%, `T` light/dark, `?` help, click or `Tab` to a numbered pin to show its note, `Esc` closes the note or help. Light is the default and the mode lives in `?mode=`. Keep this set exactly; the user knows it from every other board.
 
-**Selectable text** is limited to column heads, row labels, and elements with class `code`. Everything else is a picture: dragging on it pans. Put `class="code"` on commands, config snippets, or anything else the reader will want to copy.
+**Selectable text** is limited to column heads, row labels, and elements with class `code` or `note`. Everything else is a picture: dragging on it pans. Put `class="code"` on commands, config snippets, or anything else the reader will want to copy, and `class="note"` on annotation lists and captions under a frame.
 
 ## Drawing
 
 - **Placeholders, not mockups.** Blocks name the slot ("Instruction · multiline"), grey bars stand in for body text, and real words appear only where they carry the design (labels, shortcuts, commands). Mark changed words in bars with the accent when a diff matters.
-- **Numbered annotations** (small pills: `1 indicator · next to the selection`) explain decisions inside a frame. Put the reasoning on the board, not only in chat.
+- **Numbered annotations** (small pills: `1 indicator · next to the selection`) explain decisions inside a frame. Put the reasoning on the board, not only in chat. List the notes under the frame with `class="note"` so they can be copied, and give each pin inside the frame its note as `data-note="…"` (HTML allowed, quotes escaped). `board.js` makes every `[data-note]` element focusable and shows the note in a popup on click or `Tab`.
 - **Frames are per project.** Draw the device, window, or desktop around each screen in CSS: phone bezels, macOS traffic lights, a Windows taskbar, a tiling-WM workspace. Screens that live on top of other apps (popovers, notifications, palettes) get a desktop with another app behind them.
 - **Platform columns follow the platform.** Use its native structure (menu bar popover, tray flyout, tiled window), its shortcut modifier (⌘ vs Ctrl), and its fonts and greys via the column's `cls`. Keep one product accent unless the user asks otherwise.
 - **Colours:** `board.css` defines neutral greys plus Apple system blue for light and dark (`--bg`, `--fg`, `--dim`, `--line`, `--fill`, `--pri`, `--acc`, …). Build on these variables so both modes work; override them in `screens.css` for a brand palette.
@@ -61,4 +61,5 @@ Use `agent-browser` when available, otherwise `chromium --headless --screenshot`
 
 - Screenshot at a viewport large enough to read the frames (e.g. 3800×4300) with `?mode=light` and `?mode=dark`, then crop and look at every frame. Fix clipped text, overlapping annotations, and blocks that run outside their frame.
 - Click `−`, `+`, `Fit`, `100%`, light/dark, and help; press `F`, `0`, `T`, `?`, `Esc`; read `#zoom-label`, `body.className`, and `#help[hidden]` to confirm each one acted.
+- Click a pin, press `Tab`, `Esc`, and click empty canvas; read `#note-pop[hidden]` and its text. Every pin must have a `data-note`. Drag across a note list and confirm `getSelection()` holds its text and the board did not pan.
 - Wait for every file write to finish before the screenshot that checks it.
