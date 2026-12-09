@@ -2,11 +2,12 @@
 // Renders window.ROWS × window.VARIANTS as a grid on one infinite canvas.
 // Mouse: drag to pan (Space + drag anywhere) · wheel to scroll · ⌘/Ctrl + wheel or pinch to zoom.
 // Keys: F fit · 0 100% · T light/dark · ? help · Esc close help.
-// Only column heads, row labels and `.code` blocks hold selectable text; everything else pans.
+// Selectable text: column heads, row labels, `.code` and `.note` blocks; everything else pans.
+// Any element with `data-note` is a focusable annotation pin: click or Tab to it to show its note in a popup.
 (function () {
   const MIN_ZOOM = 0.1
   const MAX_ZOOM = 3
-  const TEXT_AREAS = '.col-head, .row-label, .code'
+  const TEXT_AREAS = '.col-head, .row-label, .code, .note, [data-note], #note-pop'
   const IS_MAC = /Mac|iPhone|iPad/.test(navigator.userAgentData?.platform || navigator.platform)
   const MODE_KEY = `layout-board-mode:${location.pathname}`
 
@@ -17,6 +18,15 @@
   const modeBtnEl = document.getElementById('mode-btn')
   const helpEl = document.getElementById('help')
   const view = { x: 0, y: 0, z: 1 }
+
+  const notePopEl = document.createElement('div')
+  notePopEl.id = 'note-pop'
+  notePopEl.className = 'note-pop'
+  notePopEl.hidden = true
+  notePopEl.tabIndex = -1
+  notePopEl.setAttribute('role', 'tooltip')
+  document.body.appendChild(notePopEl)
+  let notePin = null
 
   // ---------- board ----------
   // ROWS: [{ id, no, title, notes: [] }]
@@ -42,12 +52,64 @@
       ${variants.map(v => `<div class="cell ${v.cls || ''}">${v.screens[r.id]?.() ?? ''}</div>`).join('')}`).join('')
 
     boardEl.innerHTML = head + rows
+    boardEl.querySelectorAll('[data-note]').forEach((el) => {
+      el.tabIndex = 0
+      el.setAttribute('role', 'button')
+      el.setAttribute('aria-label', `${el.textContent.trim()} ${el.dataset.note}`)
+    })
   }
+
+  // ---------- annotation popup ----------
+  function placeNote() {
+    if (!notePin)
+      return
+    const r = notePin.getBoundingClientRect()
+    const w = notePopEl.offsetWidth
+    const h = notePopEl.offsetHeight
+    const left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))
+    const below = r.bottom + 8 + h <= innerHeight - 8
+    notePopEl.style.left = `${left}px`
+    notePopEl.style.top = `${below ? r.bottom + 8 : r.top - h - 8}px`
+  }
+
+  function showNote(pin) {
+    notePin?.classList.remove('on')
+    notePin = pin
+    pin.classList.add('on')
+    notePopEl.innerHTML = `<span class="note-no">${pin.textContent.trim()}</span><span>${pin.dataset.note}</span>`
+    notePopEl.hidden = false
+    placeNote()
+  }
+
+  function hideNote() {
+    notePin?.classList.remove('on')
+    notePin = null
+    notePopEl.hidden = true
+  }
+
+  const onPin = (e) => {
+    const pin = e.target.closest('[data-note]')
+    if (pin)
+      showNote(pin)
+  }
+  boardEl.addEventListener('focusin', onPin)
+  boardEl.addEventListener('click', onPin)
+  // Keep the popup open while its text is being selected; close when focus leaves both.
+  document.addEventListener('focusout', (e) => {
+    const next = e.relatedTarget
+    if (notePin && !next?.closest?.('[data-note], #note-pop'))
+      hideNote()
+  })
+  document.addEventListener('pointerdown', (e) => {
+    if (notePin && !e.target.closest('[data-note], #note-pop'))
+      hideNote()
+  })
 
   // ---------- view ----------
   function apply() {
     boardEl.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`
     zoomLabelEl.textContent = `${Math.round(view.z * 100)}%`
+    placeNote()
   }
 
   function fit() {
@@ -186,8 +248,13 @@
       e.preventDefault()
       return
     }
-    if (e.key === 'Escape')
+    if (e.key === 'Escape') {
+      if (notePin) {
+        notePin.blur()
+        return hideNote()
+      }
       return setHelp(false)
+    }
     if (e.metaKey || e.ctrlKey || e.altKey)
       return
     if (e.key === '?')

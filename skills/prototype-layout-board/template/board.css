@@ -216,11 +216,13 @@ body {
   touch-action: none;
 }
 
-/* Only real text is selectable: column heads, row labels and code blocks.
+/* Only real text is selectable: column heads, row labels, code blocks and annotation notes.
    Prototype frames are pictures; dragging on them pans the canvas. */
 .col-head,
 .row-label,
-.code {
+.code,
+.note,
+.note-pop {
   user-select: text;
   -webkit-user-select: text;
   cursor: text;
@@ -229,7 +231,9 @@ body {
 .col-head ::selection,
 .row-label ::selection,
 .code::selection,
-.code ::selection {
+.code ::selection,
+.note ::selection,
+.note-pop ::selection {
   background: color-mix(in srgb, var(--pri) 35%, transparent);
 }
 
@@ -307,4 +311,54 @@ body {
 
 .row-label strong {
   font-size: 26px;
+}
+
+/* ---------- annotation pins + popup ---------- */
+[data-note] {
+  cursor: pointer;
+  outline: none;
+}
+
+[data-note]:hover,
+[data-note]:focus-visible,
+[data-note].on {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--pri);
+}
+
+.note-pop {
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  max-width: 280px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  box-shadow: 0 8px 24px var(--shadow);
+  backdrop-filter: blur(12px);
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.45;
+  outline: none;
+}
+
+.note-pop[hidden] {
+  display: none;
+}
+
+.note-pop .note-no {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--pri);
+  color: var(--pri-fg);
+  font-size: 11px;
+  font-weight: 600;
+  user-select: none;
 }
