@@ -7,7 +7,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{{TITLE}} — Layout Board</title>
   <link rel="stylesheet" href="./board.css" />
   <link rel="stylesheet" href="./screens.css" />
@@ -38,6 +38,16 @@
   </div>
 
   <div class="help" id="help" role="dialog" aria-label="Controls" hidden>
+    <div class="help-touch">
+      <h2>Touch</h2>
+      <dl>
+        <dt>Drag</dt><dd>Pan</dd>
+        <dt>Pinch</dt><dd>Zoom</dd>
+        <dt>Tap a numbered pin</dt><dd>Show its note</dd>
+        <dt>Tap empty canvas</dt><dd>Close</dd>
+      </dl>
+    </div>
+    <div class="help-desk">
     <h2>Mouse</h2>
     <dl>
       <dt>Drag</dt><dd>Pan</dd>
@@ -56,6 +66,7 @@
       <dt><kbd>Tab</kbd></dt><dd>Next pin</dd>
       <dt><kbd>Esc</kbd></dt><dd>Close</dd>
     </dl>
+    </div>
   </div>
 
   <main class="canvas" id="canvas">

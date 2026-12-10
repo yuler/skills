@@ -1,6 +1,7 @@
 // Canvas shell, from prototype-layout-board v1. Project code lives in screens.js / screens.css.
 // Renders window.ROWS × window.VARIANTS as a grid on one infinite canvas.
 // Mouse: drag to pan (Space + drag anywhere) · wheel to scroll · ⌘/Ctrl + wheel or pinch to zoom.
+// Touch: one finger pans, two fingers pinch-zoom and pan, tap a pin for its note.
 // Keys: F fit · 0 100% · T light/dark · ? help · Esc close help.
 // Selectable text: column heads, row labels, `.code` and `.note` blocks; everything else pans.
 // Any element with `data-note` is a focusable annotation pin: click or Tab to it to show its note in a popup.
@@ -153,37 +154,119 @@
     }
   }, { passive: false })
 
-  // ---------- pan ----------
-  let drag = null
+  // ---------- pan + pinch ----------
+  // Mouse: pans unless the press starts on selectable text (Space or middle button pans anywhere).
+  // Touch / pen: one finger pans anywhere, two fingers pinch-zoom around their midpoint and pan.
+  // A touch only starts panning after it moves a few px, so taps still reach pins and text.
+  const TAP_SLOP = 6
+  const pointers = new Map()
+  let gesture = null
   let spaceHeld = false
 
-  canvasEl.addEventListener('pointerdown', (e) => {
-    const pan = e.button === 1 || (e.button === 0 && (spaceHeld || !e.target.closest(TEXT_AREAS)))
-    if (!pan)
-      return
-    e.preventDefault()
-    window.getSelection()?.removeAllRanges()
-    drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, id: e.pointerId }
-    canvasEl.setPointerCapture(e.pointerId)
+  const pointerList = () => [...pointers.values()]
+
+  function startGesture() {
+    const list = pointerList()
+    if (list.length >= 2) {
+      const [a, b] = list
+      const rect = canvasEl.getBoundingClientRect()
+      gesture = {
+        type: 'pinch',
+        dist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+        cx: (a.x + b.x) / 2 - rect.left,
+        cy: (a.y + b.y) / 2 - rect.top,
+        v: { ...view },
+      }
+      list.forEach(p => capture(p.id))
+    }
+    else if (list.length === 1) {
+      const p = list[0]
+      gesture = { type: 'pan', x: p.x, y: p.y, v: { ...view }, started: p.mouse }
+      if (p.mouse)
+        capture(p.id)
+    }
+    else {
+      gesture = null
+    }
+  }
+
+  function capture(id) {
+    try {
+      canvasEl.setPointerCapture(id)
+    }
+    catch {}
     canvasEl.classList.add('dragging')
+  }
+
+  canvasEl.addEventListener('pointerdown', (e) => {
+    const mouse = e.pointerType === 'mouse'
+    if (mouse) {
+      const pan = e.button === 1 || (e.button === 0 && (spaceHeld || !e.target.closest(TEXT_AREAS)))
+      if (!pan)
+        return
+      e.preventDefault()
+      window.getSelection()?.removeAllRanges()
+    }
+    else if (pointers.size >= 2) {
+      return
+    }
+    pointers.set(e.pointerId, { id: e.pointerId, x: e.clientX, y: e.clientY, mouse })
+    startGesture()
   })
 
   canvasEl.addEventListener('pointermove', (e) => {
-    if (!drag || e.pointerId !== drag.id)
+    const p = pointers.get(e.pointerId)
+    if (!p || !gesture)
       return
-    view.x = drag.vx + e.clientX - drag.x
-    view.y = drag.vy + e.clientY - drag.y
+    p.x = e.clientX
+    p.y = e.clientY
+    if (gesture.type === 'pan') {
+      const dx = p.x - gesture.x
+      const dy = p.y - gesture.y
+      if (!gesture.started) {
+        if (Math.hypot(dx, dy) < TAP_SLOP)
+          return
+        gesture.started = true
+        window.getSelection()?.removeAllRanges()
+        capture(p.id)
+      }
+      view.x = gesture.v.x + dx
+      view.y = gesture.v.y + dy
+    }
+    else {
+      const [a, b] = pointerList()
+      const rect = canvasEl.getBoundingClientRect()
+      const z = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, gesture.v.z * (Math.hypot(a.x - b.x, a.y - b.y) / gesture.dist)))
+      const cx = (a.x + b.x) / 2 - rect.left
+      const cy = (a.y + b.y) / 2 - rect.top
+      // Keep the canvas point that started under the fingers' midpoint under the midpoint now.
+      view.x = cx - ((gesture.cx - gesture.v.x) * z) / gesture.v.z
+      view.y = cy - ((gesture.cy - gesture.v.y) * z) / gesture.v.z
+      view.z = z
+    }
     apply()
   })
 
   const endDrag = (e) => {
-    if (!drag || e.pointerId !== drag.id)
+    if (!pointers.delete(e.pointerId))
       return
-    drag = null
-    canvasEl.classList.remove('dragging')
+    if (!pointers.size)
+      canvasEl.classList.remove('dragging')
+    startGesture()
   }
   canvasEl.addEventListener('pointerup', endDrag)
   canvasEl.addEventListener('pointercancel', endDrag)
+
+  // Rotating the phone or resizing the window changes the canvas size: re-fit.
+  let lastSize = `${innerWidth}x${innerHeight}`
+  window.addEventListener('resize', () => {
+    const size = `${innerWidth}x${innerHeight}`
+    // Ignore height-only changes (mobile URL bar showing / hiding) so the view does not jump.
+    if (size === lastSize || innerWidth === Number(lastSize.split('x')[0]))
+      return
+    lastSize = size
+    fit()
+  })
 
   // ---------- light / dark ----------
   // `?mode=` wins, then the last choice for this board, then light.

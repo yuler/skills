@@ -42,7 +42,7 @@ window.VARIANTS = [{ name, concept, traits: [], cls, screens: { [row.id]: () => 
 - `name`, `concept` (one sentence), `traits` (3–5 bullets) fill the column head; `no`, `title`, `notes` fill the row label.
 - `cls` is optional and is added to the column head and every cell of that column, so `screens.css` can give a whole column its own variables (a platform's greys, fonts, radii).
 
-The toolbar is `[−] zoom [+] | Fit | 100% | light/dark | help`, in English. Controls: drag to pan, Space + drag pans anywhere, wheel scrolls, ⌘/Ctrl + wheel or pinch zooms, `F` fit, `0` 100%, `T` light/dark, `?` help, click or `Tab` to a numbered pin to show its note, `Esc` closes the note or help. Light is the default and the mode lives in `?mode=`. Keep this set exactly; the user knows it from every other board.
+The toolbar is `[−] zoom [+] | Fit | 100% | light/dark | help`, in English. Controls: drag to pan, Space + drag pans anywhere, wheel scrolls, ⌘/Ctrl + wheel or pinch zooms, `F` fit, `0` 100%, `T` light/dark, `?` help, click or `Tab` to a numbered pin to show its note, `Esc` closes the note or help. On touch screens: one finger pans, two fingers pinch-zoom (and pan), tap a pin for its note; the help panel shows the touch controls instead of mouse/keys. Light is the default and the mode lives in `?mode=`. Keep this set exactly; the user knows it from every other board.
 
 **Selectable text** is limited to column heads, row labels, and elements with class `code` or `note`. Everything else is a picture: dragging on it pans. Put `class="code"` on commands, config snippets, or anything else the reader will want to copy, and `class="note"` on annotation lists and captions under a frame.
 
@@ -62,4 +62,5 @@ Use `agent-browser` when available, otherwise `chromium --headless --screenshot`
 - Screenshot at a viewport large enough to read the frames (e.g. 3800×4300) with `?mode=light` and `?mode=dark`, then crop and look at every frame. Fix clipped text, overlapping annotations, and blocks that run outside their frame.
 - Click `−`, `+`, `Fit`, `100%`, light/dark, and help; press `F`, `0`, `T`, `?`, `Esc`; read `#zoom-label`, `body.className`, and `#help[hidden]` to confirm each one acted.
 - Click a pin, press `Tab`, `Esc`, and click empty canvas; read `#note-pop[hidden]` and its text. Every pin must have a `data-note`. Drag across a note list and confirm `getSelection()` holds its text and the board did not pan.
+- Mobile: screenshot at a phone viewport (e.g. `agent-browser set device "iPhone 14"`). The title pill and toolbar must stay on one line inside the screen, and `#help` must fit. Dispatch two touch `PointerEvent`s on `#canvas` and confirm `#zoom-label` changes.
 - Wait for every file write to finish before the screenshot that checks it.
