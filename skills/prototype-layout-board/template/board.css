@@ -332,6 +332,14 @@ body {
   outline: none;
 }
 
+body.inline-notes [data-note] {
+  cursor: default;
+}
+
+body.inline-notes [data-note]::after {
+  content: attr(data-note);
+}
+
 [data-note]:hover,
 [data-note]:focus-visible,
 [data-note].on {

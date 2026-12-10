@@ -2,7 +2,7 @@
 // Renders window.ROWS × window.VARIANTS as a grid on one infinite canvas.
 // Mouse: drag to pan (Space + drag anywhere) · wheel to scroll · ⌘/Ctrl + wheel or pinch to zoom.
 // Touch: one finger pans, two fingers pinch-zoom and pan, tap a pin for its note.
-// Keys: F fit · 0 100% · T light/dark · ? help · Esc close help.
+// Keys: F fit · 0 100% · N inline notes · T light/dark · ? help · Esc close help.
 // Selectable text: column heads, row labels, `.code` and `.note` blocks; everything else pans.
 // Any element with `data-note` is a focusable annotation pin: click or Tab to it to show its note in a popup.
 (function () {
@@ -11,6 +11,7 @@
   const TEXT_AREAS = '.col-head, .row-label, .code, .note, [data-note], #note-pop'
   const IS_MAC = /Mac|iPhone|iPad/.test(navigator.userAgentData?.platform || navigator.platform)
   const MODE_KEY = `layout-board-mode:${location.pathname}`
+  const INLINE_KEY = `layout-board-inline:${location.pathname}`
 
   const canvasEl = document.getElementById('canvas')
   const boardEl = document.getElementById('board')
@@ -89,6 +90,8 @@
   }
 
   const onPin = (e) => {
+    if (document.body.classList.contains('inline-notes'))
+      return
     const pin = e.target.closest('[data-note]')
     if (pin)
       showNote(pin)
@@ -286,6 +289,21 @@
 
   const toggleMode = () => setMode(mode === 'dark' ? 'light' : 'dark')
 
+  // ---------- inline notes ----------
+  // Pins either show only their number (click for the note) or the note text inline (body.inline-notes).
+  // Projects style the inline look in screens.css; board.css only supplies the text via ::after.
+  const inlineBtnEl = document.getElementById('inline-btn')
+
+  function setInline(on) {
+    document.body.classList.toggle('inline-notes', on)
+    inlineBtnEl.classList.toggle('on', on)
+    localStorage.setItem(INLINE_KEY, on ? '1' : '0')
+    const url = new URL(location.href)
+    url.searchParams.set('notes', on ? 'inline' : 'pins')
+    history.replaceState(null, '', url)
+    hideNote()
+  }
+
   // ---------- help ----------
   function setHelp(open) {
     helpEl.hidden = !open
@@ -313,6 +331,8 @@
       fit()
     else if (act === 'actual')
       zoomCenter(1 / view.z)
+    else if (act === 'inline')
+      setInline(!document.body.classList.contains('inline-notes'))
     else if (act === 'mode')
       toggleMode()
     else if (act === 'help')
@@ -346,6 +366,8 @@
       fit()
     else if (e.key === '0')
       zoomCenter(1 / view.z)
+    else if (e.key === 'n' || e.key === 'N')
+      setInline(!document.body.classList.contains('inline-notes'))
     else if (e.key === 't' || e.key === 'T')
       toggleMode()
   })
@@ -359,5 +381,7 @@
 
   setMode(new URLSearchParams(location.search).get('mode') || localStorage.getItem(MODE_KEY) || 'light')
   renderBoard()
+  const notesParam = new URLSearchParams(location.search).get('notes')
+  setInline(notesParam ? notesParam === 'inline' : localStorage.getItem(INLINE_KEY) === '1')
   fit()
 })()
