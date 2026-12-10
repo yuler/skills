@@ -62,11 +62,13 @@
     notePin?.classList.remove('on')
     notePin = pin
     pin.classList.add('on')
+    updateNavUI()
   }
 
   function hideNote() {
     notePin?.classList.remove('on')
     notePin = null
+    updateNavUI()
   }
 
   async function copyNote(text) {
@@ -328,12 +330,15 @@
 
   function showPageLabel() {
     pageLabelEl.hidden = !page
-    if (!page)
+    if (!page) {
+      updateNavUI()
       return
+    }
     const row = window.ROWS[page.r]
     const cols = window.VARIANTS.length
     pageLabelEl.textContent = `${row.no} / ${String(window.ROWS.length).padStart(2, '0')}${cols > 1 ? ` · ${page.c + 1}/${cols}` : ''}`
     pageLabelEl.title = row.title
+    updateNavUI()
   }
 
   function step(dr, dc) {
@@ -533,10 +538,112 @@
       toast(`Notes: ${on ? 'inline' : 'pins'}`)
   }
 
+  // ---------- mobile nav bar ----------
+  const navBtnEl = document.getElementById('nav-btn')
+  const navBarEl = document.getElementById('nav-bar')
+  const navPagesEl = document.getElementById('nav-pages')
+  const navVariantsEl = document.getElementById('nav-variants')
+  const navPageBtnEl = document.getElementById('nav-page-btn')
+  const navPinLabelEl = document.getElementById('nav-pin-label')
+
+  function renderNavLists() {
+    navPagesEl.innerHTML = window.ROWS.map((r, i) => `
+      <button data-goto-row="${i}">
+        <span class="nav-no">${r.no}</span>
+        <span class="nav-title">${r.title}</span>
+      </button>`).join('')
+    if (window.VARIANTS.length > 1) {
+      navVariantsEl.hidden = false
+      navVariantsEl.innerHTML = window.VARIANTS.map((v, i) => `
+        <button data-goto-col="${i}">${v.name.split('·')[0].trim()}</button>`).join('')
+    }
+    updateNavUI()
+  }
+
+  function updateNavUI() {
+    if (!navPageBtnEl)
+      return
+    const total = String(window.ROWS.length).padStart(2, '0')
+    navPageBtnEl.textContent = page ? `${window.ROWS[page.r].no} / ${total} ▾` : `00 / ${total} ▾`
+    navPagesEl.querySelectorAll('[data-goto-row]').forEach((b, i) => {
+      b.classList.toggle('on', page?.r === i)
+    })
+    navVariantsEl.querySelectorAll('[data-goto-col]').forEach((b, i) => {
+      b.classList.toggle('on', (page?.c ?? 0) === i)
+    })
+    const scope = (page && cellAt(page.r, page.c))
+      || notePin?.closest('.cell')
+      || pinScope
+      || boardEl.querySelector('.cell:has([data-note])')
+    const pins = scope ? [...scope.querySelectorAll('[data-note]')] : []
+    const cur = notePin ? pins.indexOf(notePin) : -1
+    navPinLabelEl.textContent = cur >= 0 ? `# ${cur + 1}/${pins.length}` : (pins.length ? `# 0/${pins.length}` : '# —')
+    navPinLabelEl.classList.toggle('on', cur >= 0)
+  }
+
+  function setNav(open) {
+    navBarEl.hidden = !open
+    navBtnEl.classList.toggle('on', open)
+    navBtnEl.setAttribute('aria-expanded', String(open))
+    document.body.classList.toggle('nav-open', open)
+    if (!open)
+      setNavPages(false)
+    else
+      setHelp(false)
+  }
+
+  function setNavPages(open) {
+    navPagesEl.hidden = !open
+    navPageBtnEl.setAttribute('aria-expanded', String(open))
+  }
+
+  navBarEl.addEventListener('pointerdown', e => e.stopPropagation())
+  navPagesEl.addEventListener('pointerdown', e => e.stopPropagation())
+  navBarEl.addEventListener('click', (e) => {
+    const act = e.target.closest?.('[data-nav]')?.dataset.nav
+    const col = e.target.closest?.('[data-goto-col]')?.dataset.gotoCol
+    if (col !== undefined) {
+      gotoPage(page?.r ?? 0, Number(col))
+      return
+    }
+    if (act === 'prev-page') {
+      setNavPages(false)
+      step(-1, 0)
+    }
+    else if (act === 'next-page') {
+      setNavPages(false)
+      step(1, 0)
+    }
+    else if (act === 'pages') {
+      setNavPages(navPagesEl.hidden)
+    }
+    else if (act === 'prev-pin') {
+      setNavPages(false)
+      stepPin(-1)
+    }
+    else if (act === 'next-pin') {
+      setNavPages(false)
+      stepPin(1)
+    }
+  })
+  navPagesEl.addEventListener('click', (e) => {
+    const row = e.target.closest?.('[data-goto-row]')?.dataset.gotoRow
+    if (row === undefined)
+      return
+    gotoPage(Number(row), page?.c ?? 0)
+    setNavPages(false)
+  })
+  document.addEventListener('pointerdown', (e) => {
+    if (!navPagesEl.hidden && !e.target.closest?.('#nav-pages, #nav-page-btn'))
+      setNavPages(false)
+  })
+
   // ---------- help ----------
   function setHelp(open) {
     helpEl.hidden = !open
     toolbarEl.querySelector('[data-act=help]').classList.toggle('on', open)
+    if (open)
+      setNav(false)
   }
 
   helpEl.querySelectorAll('[data-mod]').forEach((el) => {
@@ -551,6 +658,7 @@
   // ---------- toolbar ----------
   // Tab cycles through the numbered pins only; the toolbar is for mouse, touch and shortcuts.
   toolbarEl.querySelectorAll('button').forEach(b => b.tabIndex = -1)
+  navBarEl.querySelectorAll('button').forEach(b => b.tabIndex = -1)
   toolbarEl.addEventListener('pointerdown', e => e.stopPropagation())
   toolbarEl.addEventListener('click', (e) => {
     const act = e.target.closest?.('[data-act]')?.dataset.act
@@ -562,6 +670,8 @@
       fit()
     else if (act === 'actual')
       zoomCenter(1 / view.z)
+    else if (act === 'nav')
+      setNav(navBarEl.hidden)
     else if (act === 'inline')
       setInline(!document.body.classList.contains('inline-notes'), true)
     else if (act === 'mode')
@@ -653,6 +763,7 @@
 
   setMode(new URLSearchParams(location.search).get('mode') || localStorage.getItem(MODE_KEY) || 'light')
   renderBoard()
+  renderNavLists()
   const notesParam = new URLSearchParams(location.search).get('notes')
   setInline(notesParam ? notesParam === 'inline' : localStorage.getItem(INLINE_KEY) === '1')
   if (!restoreView())

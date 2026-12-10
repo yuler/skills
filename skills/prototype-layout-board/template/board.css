@@ -461,9 +461,200 @@ body.inline-notes [data-note]::after {
   display: none;
 }
 
+
+/* ---------- mobile quick-nav bar ---------- */
+#nav-btn {
+  display: none;
+}
+
+.nav-bar,
+.nav-pages {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  max-width: calc(100vw - 24px);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px var(--shadow);
+  backdrop-filter: blur(12px);
+}
+
+.nav-bar {
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  width: max-content;
+}
+
+.nav-bar[hidden],
+.nav-pages[hidden],
+.nav-variants[hidden] {
+  display: none;
+}
+
+.nav-row,
+.nav-variants {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.nav-variants {
+  padding: 2px 2px 4px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  max-width: calc(100vw - 36px);
+}
+
+.nav-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 12.5px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+}
+
+.nav-bar button:focus,
+.nav-bar button:focus-visible {
+  outline: none;
+}
+
+.nav-bar button:hover,
+.nav-bar button:active {
+  background: var(--fill);
+}
+
+.nav-bar button.icon {
+  width: 36px;
+  padding: 0;
+}
+
+.nav-bar svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-cur {
+  min-width: 68px;
+  font-weight: 600;
+  color: var(--acc-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-variants button {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  color: var(--dim);
+}
+
+.nav-variants button.on {
+  background: var(--acc);
+  color: var(--acc-fg);
+  font-weight: 600;
+}
+
+.nav-pin-label {
+  min-width: 40px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-pin-label.on {
+  color: var(--acc-fg);
+}
+
+.nav-pages {
+  bottom: calc(128px + env(safe-area-inset-bottom));
+  width: min(300px, calc(100vw - 24px));
+  max-height: min(260px, 42dvh);
+  overflow-y: auto;
+  padding: 6px;
+  z-index: 22;
+}
+
+.nav-pages button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.nav-pages button:hover,
+.nav-pages button:active {
+  background: var(--fill);
+}
+
+.nav-pages button.on {
+  background: var(--acc);
+  color: var(--acc-fg);
+  font-weight: 600;
+}
+
+.nav-pages .nav-no {
+  flex: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--pri);
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-pages .nav-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.nav-open .toast {
+  bottom: calc(128px + env(safe-area-inset-bottom));
+}
+
 /* ---------- touch + small screens ---------- */
 .help .help-touch {
   display: none;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 640px) {
+  #nav-btn {
+    display: inline-flex;
+  }
+
+  .toolbar [data-act='out'],
+  .toolbar [data-act='in'],
+  .page-label {
+    display: none;
+  }
 }
 
 @media (hover: none) and (pointer: coarse) {
