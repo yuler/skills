@@ -1,8 +1,10 @@
 // This project's prototype: replace everything below.
 // Contract read by board.js:
-//   window.ROWS     = [{ id, no, title, notes: [] }]                 one board row per screen
+//   window.ROWS     = [{ id, no, title, notes: [] }]                 one board row per screen (or state: 01a, 01b)
 //   window.VARIANTS = [{ name, concept, traits: [], cls?, screens }]  one board column per variant / device / platform
 //   screens[row.id]() returns the HTML for that cell. Give `.code` to any text the reader should be able to copy.
+// For >3 screens or multi-state screens, split into screens/<id>.js (loaded via <script src> before screens.js),
+// registering window.SCREENS[row.id] = (variantId) => html, and keep this file as a thin manifest.
 (function () {
   const frame = body => `<div class="frame">${body}</div>`
 

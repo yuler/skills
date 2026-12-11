@@ -1,5 +1,6 @@
-/* This project's prototype styles: replace everything below. board.css defines the colour variables. */
+/* This project's prototype styles: replace or extend below. board.css defines the colour variables. */
 .frame {
+  position: relative;
   width: 880px;
   height: 560px;
   padding: 24px;
@@ -16,4 +17,38 @@
   border-radius: 8px;
   color: var(--dim);
   background: var(--fill);
+}
+
+/* Numbered annotation pins anchored directly on/beside the UI element they explain.
+   Place inside a `position: relative` target; use `.pin-r` near the right edge so text grows inward. */
+.pin {
+  position: absolute;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--pri);
+  color: var(--pri-fg);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+.pin.on,
+body.inline-notes .pin {
+  z-index: 8;
+}
+
+.pin-r {
+  flex-direction: row-reverse;
+}
+
+.pin-r.on::after,
+body.inline-notes .pin-r::after {
+  padding: 0 6px 0 10px;
 }
