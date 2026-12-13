@@ -24,6 +24,7 @@ The **form** is fixed; the **content** is yours. `template/` carries the form: c
    scripts/init.sh <repo>/prototypes/<name> "<Title>"
    ```
    It copies `template/` and refuses an existing directory. To change an existing board, edit it in place.
+   If `<repo>/mise.toml` exists, `init.sh` also copies `template/prototypes.sh` to `<repo>/scripts/prototypes.sh` when missing (never overwriting an existing one). When `[tasks.prototypes]` is not yet in `mise.toml`, add it (`run = "./scripts/prototypes.sh"`) along with `gum = "0.17.0"` under `[tools]` if `gum` is not already declared.
 4. **Draw** the screens (see [Drawing](#drawing)). Leave `board.js` and `board.css` as shipped.
    - **≤ 3 simple screens:** draw directly in `screens.js` and `screens.css`.
    - **> 3 screens or any multi-state screen:** split into one file per screen under `screens/<id>.js` (plus optional `screens/helpers.js` for shared chrome/components) and keep `screens.js` as a thin manifest of `ROWS` and `VARIANTS`. Load them with plain `<script src="./screens/...">` tags before `screens.js` in `index.html` (not `<script type="module">`, which fails over `file://`). Each screen file registers onto `window.SCREENS[id] = (variantId) => html`.
