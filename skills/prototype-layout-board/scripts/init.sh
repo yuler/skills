@@ -24,5 +24,22 @@ cp "$template"/{index.html,board.js,board.css,screens.js,screens.css} "$target"/
 safe_title=$(printf '%s' "$title" | sed -e 's/[\/&|]/\\&/g')
 sed -i.bak "s|{{TITLE}}|$safe_title|g" "$target/index.html" && rm -f "$target/index.html.bak"
 
+target_abs="$(cd "$target" && pwd)"
 echo "created $target"
-echo "open: file://$(cd "$target" && pwd)/index.html"
+echo "open: file://$target_abs/index.html"
+
+parent_dir="$(dirname "$target_abs")"
+if [[ "$(basename "$parent_dir")" == "prototypes" ]]; then
+  repo_root="$(dirname "$parent_dir")"
+  if [[ -f "$repo_root/mise.toml" ]]; then
+    if [[ ! -e "$repo_root/scripts/prototypes.sh" ]]; then
+      mkdir -p "$repo_root/scripts"
+      cp "$template/prototypes.sh" "$repo_root/scripts/prototypes.sh"
+      chmod +x "$repo_root/scripts/prototypes.sh"
+      echo "created $repo_root/scripts/prototypes.sh"
+    fi
+    if ! grep -qE '^\[tasks\.("prototypes"|prototypes)\]' "$repo_root/mise.toml"; then
+      echo "note: add [tasks.prototypes] (and gum = \"0.17.0\" in [tools] if missing) to $repo_root/mise.toml"
+    fi
+  fi
+fi
