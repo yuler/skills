@@ -8,16 +8,22 @@ npx skills add yuler/skills
 
 ## Skills
 
-| Skill Name             | Description                                                                                          |
-|------------------------|------------------------------------------------------------------------------------------------------|
-| system-macro           | Automate desktop operations via keyboard/mouse simulation and macros (Linux/macOS)                   |
-| crawl-x                | Extract tweet/post text and X Article content from X/Twitter status URLs into Markdown               |
-| git-commit             | Generates human-readable commit messages with leading emoji by analyzing git diff                    |
-| gh-pages               | Deploy a repository to GitHub Pages from `main` and guide required GitHub Settings setup             |
-| gh-pr-create           | Create  GitHub PR title and description from branch commits and diff, then apply with `gh pr create` |
-| gh-pr-metadata-refresh | Refresh GitHub PR title and description from branch commits and diff, then apply with `gh pr edit`   |
-| gh-pr-review-resolver  | Address PR review threads (AI or human): implement fixes, reply, resolve conversations on GitHub     |
-| local-voice            | Generates speech locally with OmniVoice via explore-tts. Supports voice cloning, voice design, and offline synthesis |
+| Skill Name                     | Description                                                                                         |
+|--------------------------------|-----------------------------------------------------------------------------------------------------|
+| apple-app-screenshots          | Build, install, and capture Apple app screenshots (iPhone/iPad/Watch/Air/Duo) via Xcode Simulator   |
+| grill-me-to-issue              | Call Matt Pocock's /grill-me, then file a GitHub issue labeled grill-me and spec                    |
+| system-macro                   | Automate desktop operations via keyboard/mouse simulation and macros (Linux/macOS)                  |
+| crawl-x                        | Extract tweet/post text and X Article content from X/Twitter status URLs into Markdown              |
+| x-compose-draft                | Draft an X post and open compose in the default browser with pre-filled text; wait for user to post |
+| git-commit                     | Generates human-readable commit messages with leading emoji by analyzing git diff                   |
+| gh-pages                       | Deploy a repository to GitHub Pages from `main` and guide required GitHub Settings setup            |
+| gh-pr-create                   | Create GitHub PR title and description from branch commits and diff, then apply with `gh pr create` |
+| gh-pr-summary                  | Refresh GitHub PR title and description from branch commits and diff, then apply with `gh pr edit`  |
+| gh-pr-review-fix               | Address PR review threads (AI or human): implement fixes, reply, resolve conversations on GitHub    |
+| opencode-name-untitled-session | Rename opencode sessions stuck with the default time-format title to content-based titles           |
+| mail-cli                       | Send and read mail with Himalaya; setup fills a Gmail config template from the address              |
+| prototype-layout-board         | Throwaway UI prototype as a pannable canvas: screens × variants / devices / platforms side by side   |
+| local-voice                    | Generate speech locally with OmniVoice via explore-tts; supports voice cloning and voice design     |
 
 ## Refs
 
