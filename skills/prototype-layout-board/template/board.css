@@ -528,6 +528,7 @@ body {
 }
 
 .row-label {
+  align-self: start;
   justify-self: stretch;
   display: flex;
   flex-direction: column;
