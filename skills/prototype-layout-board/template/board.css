@@ -602,6 +602,19 @@ body {
   color: var(--dim);
 }
 
+.bf-watch-status {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 21px;
+  padding: 7px 18px 2px;
+  font: 600 10px/1 var(--mono);
+  color: color-mix(in srgb, currentColor 85%, transparent);
+  letter-spacing: -0.01em;
+}
+
 .bf-island {
   position: absolute;
   top: 7px;
