@@ -50,7 +50,10 @@
       return `<div class="bf bf-${preset}${cls}" data-bf="${preset}"><div class="bf-screen">${status}<div class="bf-body">${innerHtml}</div>${home}</div></div>`
     }
     if (preset === 'watch') {
-      return `<div class="bf bf-watch${cls}" data-bf="watch"><span class="bf-crown" aria-hidden="true"></span><div class="bf-screen"><div class="bf-body">${innerHtml}</div></div></div>`
+      const status = showChrome
+        ? '<div class="bf-watch-status" aria-hidden="true"><span>9:41</span></div>'
+        : ''
+      return `<div class="bf bf-watch${cls}" data-bf="watch"><span class="bf-crown" aria-hidden="true"></span><div class="bf-screen">${status}<div class="bf-body">${innerHtml}</div></div></div>`
     }
     const dots = '<span class="bf-dots" aria-hidden="true"><i></i><i></i><i></i></span>'
     const bar = preset === 'browser'
