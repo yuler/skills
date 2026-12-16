@@ -9,7 +9,14 @@ URL="https://x.com/intent/tweet?text=${ENCODED}"
 
 case "$(uname -s)" in
   Darwin) open "$URL" ;;
-  Linux)  xdg-open "$URL" ;;
+  Linux)
+    if command -v setsid >/dev/null 2>&1; then
+      setsid xdg-open "$URL" </dev/null >/dev/null 2>&1 &
+    else
+      nohup xdg-open "$URL" </dev/null >/dev/null 2>&1 &
+    fi
+    disown 2>/dev/null || true
+    ;;
   *)
     echo "Unsupported OS: $(uname -s). Open this URL manually:" >&2
     echo "$URL" >&2
