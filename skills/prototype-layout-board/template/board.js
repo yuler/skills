@@ -169,6 +169,27 @@
       el.setAttribute('role', 'button')
       el.setAttribute('aria-label', `${el.textContent.trim()} ${el.dataset.note}`)
     })
+    liftPins()
+  }
+
+  // Lift collapsed pins out of device frames (.bf-body / .bf-screen have overflow:hidden
+  // and rounded bezels that would otherwise clip edge-placed pins) into their host .cell.
+  function liftPins() {
+    boardEl.querySelectorAll('.bf [data-note]').forEach((pin) => {
+      const host = pin.closest('.cell')
+      if (!host)
+        return
+      const hr = host.getBoundingClientRect()
+      const pr = pin.getBoundingClientRect()
+      const scale = hr.width / host.offsetWidth || 1
+      const left = (pr.left - hr.left) / scale
+      const top = (pr.top - hr.top) / scale
+      pin.style.left = `${left}px`
+      pin.style.top = `${top}px`
+      pin.style.right = 'auto'
+      pin.style.bottom = 'auto'
+      host.appendChild(pin)
+    })
   }
 
   // ---------- annotation pins ----------
