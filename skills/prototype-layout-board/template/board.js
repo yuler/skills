@@ -280,22 +280,44 @@
     liftPins()
   }
 
-  // Lift collapsed pins out of device frames (.bf-body / .bf-screen have overflow:hidden
-  // and rounded bezels that would otherwise clip edge-placed pins) into their host .cell.
+  // Lift collapsed pins out of clipping ancestors (built-in .bf device frames AND any
+  // custom frame/card with overflow:hidden|clip) into their host .cell so edge-placed
+  // pins are never clipped.
+  function hasClippingAncestor(pin, host) {
+    let el = pin.parentElement
+    while (el && el !== host) {
+      if (el.classList.contains('bf'))
+        return true
+      const cs = getComputedStyle(el)
+      const ox = cs.overflowX
+      const oy = cs.overflowY
+      if (ox === 'hidden' || ox === 'clip' || oy === 'hidden' || oy === 'clip')
+        return true
+      el = el.parentElement
+    }
+    return false
+  }
+
   function liftPins() {
-    boardEl.querySelectorAll('.bf [data-note]').forEach((pin) => {
+    boardEl.querySelectorAll('.cell [data-note]').forEach((pin) => {
+      if (pin.classList.contains('pin-pop'))
+        return
       const host = pin.closest('.cell')
-      if (!host)
+      if (!host || pin.parentElement === host)
+        return
+      if (!hasClippingAncestor(pin, host))
         return
       const hr = host.getBoundingClientRect()
       const pr = pin.getBoundingClientRect()
       const scale = hr.width / host.offsetWidth || 1
       const left = (pr.left - hr.left) / scale
       const top = (pr.top - hr.top) / scale
+      pin.style.position = 'absolute'
       pin.style.left = `${left}px`
       pin.style.top = `${top}px`
       pin.style.right = 'auto'
       pin.style.bottom = 'auto'
+      pin.style.margin = '0'
       host.appendChild(pin)
     })
   }
