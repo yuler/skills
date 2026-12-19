@@ -4,7 +4,7 @@
   "private": true,
   "description": "Agent skills for my daily use.",
   "scripts": {
-    "install:global": "npx skills add -g ./skills"
+    "install:global": "bunx --bun skills add -g ./skills"
   },
   "devDependencies": {
     "skills": "^1.4.5"
