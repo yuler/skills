@@ -734,14 +734,14 @@ body {
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  background: var(--pri);
-  color: var(--pri-fg);
+  background: var(--pin-bg, var(--pri));
+  color: var(--pin-fg, var(--pri-fg));
   font-size: 11px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--pri), 0 6px 20px var(--shadow);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--pin-bg, var(--pri)), 0 6px 20px var(--shadow);
 }
 
 .pin-pop.rev {
@@ -788,7 +788,7 @@ body {
 [data-note]:hover,
 [data-note]:focus-visible,
 [data-note].on {
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--pri);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--pin-bg, var(--pri));
 }
 
 .toast {
